@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { shoreX } from './world.js';
 import { groundHeight } from './land.js';
+import { FLAME } from './lamps.js';
 
 export const LIGHT = { z: -46 };
 
@@ -14,7 +15,7 @@ export function makeLighthouse(scene) {
   add(new THREE.CylinderGeometry(1.1, 1.7, 9, 8), mat(0xf4f1ea), 5.7);
   add(new THREE.CylinderGeometry(1.2, 1.25, 0.9, 8), mat(0xb5392c), 6.2);                  // a red band
   add(new THREE.CylinderGeometry(1.5, 1.5, 0.25, 8), mat(0x2b2d30), 10.3);
-  add(new THREE.CylinderGeometry(0.8, 0.8, 1.3, 8), mat(0xffe9a8, { emissive: 0xffc04a, emissiveIntensity: 2 }), 11.1);
+  add(new THREE.CylinderGeometry(0.8, 0.8, 1.3, 8), FLAME, 11.1);
   add(new THREE.ConeGeometry(1.2, 1.2, 8), mat(0xb5392c), 12.35);
   const keeper = add(new THREE.BoxGeometry(4, 2.6, 3.2), mat(0xe8e2d6), 1.3); keeper.position.x = 4;
   const roof = add(new THREE.ConeGeometry(3.1, 1.6, 4), mat(0xb5392c), 3.4); roof.position.x = 4; roof.rotation.y = Math.PI / 4;
@@ -31,6 +32,6 @@ export function makeLighthouse(scene) {
 
   return {
     // dim: how thick or dark the weather is, 0 to 1. The thicker, the brighter the beam shows.
-    update(t, dim) { beam.rotation.y = t * 0.5; beam.material.opacity = 0.07 + 0.2 * dim; },
+    update(t, dim) { beam.rotation.y = t * 0.5; beam.material.opacity = 0.03 + 0.2 * dim; },
   };
 }

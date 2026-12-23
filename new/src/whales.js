@@ -4,22 +4,13 @@
 // she is cut in alongside the ship, cast adrift, or eaten.
 import * as THREE from 'three';
 import { shoreX, EDGE, GROUNDS, wrap } from './world.js';
-import { SPECIES, pickKind, bodyGeometry } from './species.js';
+import { SPECIES, pickKind } from './species.js';
+import { whaleBody, whaleFlukes } from './whalebody.js';
+import { PUFF, standing, softMat } from './soft.js';
 
 const rand = Math.random;
 const COUNT = 16;
-const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6, side: THREE.DoubleSide });
-const flukeMats = {};
-const flukeMat = (kind) => (flukeMats[kind] ||= new THREE.MeshStandardMaterial({
-  color: SPECIES[kind].color, flatShading: true, roughness: 0.6, side: THREE.DoubleSide }));
-
-const FLUKES = (() => {
-  const half = [[0.4, 0], [-0.3, 0.7], [-1.1, 2.1], [-2.3, 3.0], [-2.0, 1.7], [-1.7, 0.5], [-1.9, 0]];
-  const pts = [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [x, -y])];
-  const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))));
-  g.rotateX(-Math.PI / 2);
-  return g;
-})();
+const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, side: THREE.DoubleSide });   // wet, so she shines
 
 // Where each kind blows from and which way: [blowhole, direction], along her body.
 const BLOWS = {
@@ -27,15 +18,14 @@ const BLOWS = {
   forward: [[[5.3, 0.9, -0.5], [2.8, 3.8, -0.3]]],                          // the sperm whale's, bent forward
   column: [[[3.0, 1.0, 0], [0, 7, 0]]],                                     // one tall column
 };
-const PUFF = new THREE.IcosahedronGeometry(0.5, 0);
 
 function whaleMesh(kind) {
   const g = new THREE.Group();
   g.rotation.order = 'YZX';                  // turn, then pitch, then roll about her length
-  g.add(new THREE.Mesh(bodyGeometry(kind), bodyMat));
+  g.add(new THREE.Mesh(whaleBody(kind), bodyMat));
   const pivot = new THREE.Group();
   pivot.position.x = SPECIES[kind].body === 'fin' ? -5.8 : -5.3;
-  pivot.add(new THREE.Mesh(FLUKES, flukeMat(kind)));
+  pivot.add(new THREE.Mesh(whaleFlukes(kind), bodyMat));
   g.add(pivot);
   g.userData.pivot = pivot;
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
@@ -44,8 +34,8 @@ function whaleMesh(kind) {
 
 export function makeWhales(scene, startEdge) {
   const list = [], puffs = [];
-  for (let i = 0; i < 90; i++) {
-    const m = new THREE.Mesh(PUFF, new THREE.MeshBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: 0, depthWrite: false }));
+  for (let i = 0; i < 120; i++) {
+    const m = new THREE.Mesh(standing, softMat(PUFF, { color: 0xf4fbff, opacity: 0 }));
     m.visible = false; m.renderOrder = 2;
     scene.add(m);
     puffs.push({ m, age: 99, v: new THREE.Vector3() });
@@ -85,6 +75,16 @@ export function makeWhales(scene, startEdge) {
         p.age = -k * 0.05; p.m.visible = true;
         p.m.material.color.set(w.bleeding ? 0xc8382c : 0xf4fbff);     // at the last she spouts blood
       }
+    }
+  }
+
+  // White water thrown up all about a place along her.
+  function splash(w, along) {
+    for (let k = 0; k < 16; k++) {
+      const p = puffs[nextPuff++ % puffs.length], a = k * 0.39;
+      w.group.localToWorld(hole.set(along, 0.6, 0)); p.m.position.copy(hole).setY(0.8);
+      p.v.set(Math.cos(a) * 5, 3 + rand() * 4, Math.sin(a) * 5);
+      p.age = -k * 0.02; p.m.visible = true; p.m.material.color.set(0xf4fbff);
     }
   }
 
@@ -132,9 +132,17 @@ export function makeWhales(scene, startEdge) {
       const speed = fleeing ? w.sp.flee : w.sp.wander;
       p.x += Math.cos(w.heading) * speed * dt;
       p.z += Math.sin(w.heading) * speed * dt;
-      p.y += ((w.phase === 'up' ? -0.35 : -5.5) - p.y) * Math.min(1, dt * 0.8);
-      w.pitch += ((w.phase === 'down' && w.diveT < 3 ? -0.4 : 0) - w.pitch) * Math.min(1, dt * 2);
-      g.rotation.set(0, -w.heading, w.pitch);
+      // Going down she rounds her back and throws her flukes clear of the water; now and then one leaps clean out of it.
+      const diving = w.phase === 'down' && w.diveT < 3.2;
+      p.y += ((w.phase === 'up' ? -0.35 : diving ? -1.5 : -5.5) - p.y) * Math.min(1, dt * (diving ? 0.9 : 0.8));
+      w.pitch += ((diving ? -0.85 * Math.sin((w.diveT / 3.2) * Math.PI * 0.75) : 0) - w.pitch) * Math.min(1, dt * 2.4);
+      let roll = w.state === 'fast' ? Math.sin(t * 1.3 + w.seed) * 0.28 : Math.sin(t * 0.5 + w.seed) * 0.08;
+      if (w.leap > 0) {
+        w.leap -= dt; const k = 1 - w.leap / 2.2;
+        p.y = -2 + Math.sin(k * Math.PI) * 6.5; w.pitch = 1.15 * Math.cos(k * Math.PI * 0.9); roll = k * 2.2;
+        if (w.leap <= 0) { p.y = -1; splash(w, 0); }
+      } else if (w.state === 'free' && w.phase === 'up' && w.sp.leaps && rand() < dt * w.sp.leaps) { w.leap = 2.2; splash(w, 2); }
+      g.rotation.set(roll, -w.heading, w.pitch);
       g.userData.pivot.rotation.z = Math.sin(t * (w.angry ? 9 : fleeing ? 4 : 1.6) + w.seed) * (w.angry ? 0.7 : 0.3);
 
       if (w.surfaced && (w.spoutIn -= dt) <= 0) { blow(w); w.spoutIn = fleeing ? 1.8 : 3.5 + rand() * 2; }
@@ -145,7 +153,7 @@ export function makeWhales(scene, startEdge) {
       if (p.age < 0) continue;
       p.m.position.addScaledVector(p.v, dt);
       p.v.multiplyScalar(1 - Math.min(1, dt * 1.6));
-      p.m.scale.setScalar(0.4 + p.age * 1.6);
+      p.m.scale.setScalar(0.5 + p.age * 1.9);
       p.m.material.opacity = 0.8 * (1 - p.age / 1.8);
     }
   }
@@ -169,14 +177,7 @@ export function makeWhales(scene, startEdge) {
     },
     hunt(w) { w.state = 'fast'; },
     // She lashes out: white water thrown up all about her flukes.
-    thrash(w) {
-      for (let k = 0; k < 14; k++) {
-        const p = puffs[nextPuff++ % puffs.length], a = k * 0.45;
-        w.group.localToWorld(hole.set(-5.5, 0.6, 0));
-        p.m.position.copy(hole); p.v.set(Math.cos(a) * 5, 3 + rand() * 4, Math.sin(a) * 5);
-        p.age = -k * 0.02; p.m.visible = true; p.m.material.color.set(0xf4fbff);
-      }
-    },
+    thrash(w) { splash(w, -5.5); },
     escape(w) { Object.assign(w, { state: 'escaped', away: 25, phase: 'down', diveT: 0, angry: false }); },
     kill(w, sinks) { Object.assign(w, { state: 'dead', clock: 0, sinks }); },
   };

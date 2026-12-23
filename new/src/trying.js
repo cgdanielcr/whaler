@@ -3,6 +3,7 @@
 // tryworks, and the oil run into casks below. The ship lies still meanwhile,
 // smoking like a factory.
 import * as THREE from 'three';
+import { PUFF, standing, softMat } from './soft.js';
 import { room } from './stores.js';
 import { hud } from './hud.js';
 import { sound } from './sound.js';
@@ -15,10 +16,9 @@ const ADRIFT_DAYS = 6;        // after this a carcass left adrift sinks
 const TEAR_LOOSE = 0.3;       // chance, each day of a gale, she tears loose from the ship
 
 export function makeTrying(scene, { v, whales, helm }) {
-  const smoke = [], mat = () => new THREE.MeshBasicMaterial({ color: 0x2f2b28, transparent: true, opacity: 0, depthWrite: false });
-  const geo = new THREE.IcosahedronGeometry(0.7, 0);
+  const smoke = [], mat = () => softMat(PUFF, { color: 0x6a5040, opacity: 0 });
   for (let i = 0; i < 36; i++) {
-    const m = new THREE.Mesh(geo, mat());
+    const m = new THREE.Mesh(standing, mat());
     m.visible = false; m.renderOrder = 2;
     scene.add(m);
     smoke.push({ m, age: 99 });
@@ -72,8 +72,8 @@ export function makeTrying(scene, { v, whales, helm }) {
         p.age += dt;
         p.m.position.y += dt * 2.2;
         p.m.position.x += dt * 1.2;
-        p.m.scale.setScalar(0.6 + p.age * 1.2);
-        p.m.material.opacity = 0.6 * (1 - p.age / 3);
+        p.m.scale.setScalar(0.9 + p.age * 1.7);
+        p.m.material.opacity = 0.8 * (1 - p.age / 3);
       }
     },
 

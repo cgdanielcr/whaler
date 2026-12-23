@@ -1,15 +1,15 @@
 // The wake: patches of foam shed from either quarter as she moves, spreading
 // and fading behind her.
 import * as THREE from 'three';
+import { FOAM, lying, softMat } from './soft.js';
 
 const LIFE = 3.2;
 
 export function makeWake(scene) {
-  const geo = new THREE.CircleGeometry(1, 7).rotateX(-Math.PI / 2);
   const pool = [];
-  for (let i = 0; i < 56; i++) {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xe8f6f8, transparent: true, opacity: 0, depthWrite: false }));
-    m.visible = false;
+  for (let i = 0; i < 120; i++) {
+    const m = new THREE.Mesh(lying, softMat(FOAM, { color: 0xf0fafa, opacity: 0 }));
+    m.visible = false; m.rotation.y = i * 2.4;
     m.renderOrder = 1;
     scene.add(m);
     pool.push({ m, age: LIFE, dx: 0, dz: 0, big: 1 });
@@ -20,7 +20,7 @@ export function makeWake(scene) {
     update(dt, pos, heading, speed) {
       run += dt * speed;
       const c = Math.cos(heading), s = Math.sin(heading);
-      if (run > 1.3 && speed > 0.5) {
+      if (run > 0.7 && speed > 0.5) {
         run = 0;
         for (const side of [-1, 1]) {
           const f = pool[next++ % pool.length];
@@ -42,7 +42,7 @@ export function makeWake(scene) {
         const k = f.age / LIFE;
         f.m.position.x += f.dx * dt; f.m.position.z += f.dz * dt;
         f.m.scale.setScalar((0.6 + k * 2.4) * (f.big || 1));
-        f.m.material.opacity = 0.45 * (1 - k);
+        f.m.material.opacity = 0.6 * (1 - k) * (1 - k);
       }
     },
   };

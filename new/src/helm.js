@@ -78,6 +78,7 @@ export function makeHelm(ship, ice) {
     pos.x = THREE.MathUtils.clamp(pos.x, -EDGE + 15, EDGE);
     pos.z = THREE.MathUtils.clamp(pos.z, -EDGE + 15, EDGE - 15);
 
+    s.turning = dt > 0 ? turn / dt : 0;
     // Her canvas comes in and goes out gradually, and her yards are braced to the wind.
     s.sail += ((s.set ? 1 : 0) - s.sail) * Math.min(1, dt * 0.7);
     const rel = wrap(s.wind.from - s.heading);

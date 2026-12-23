@@ -133,6 +133,34 @@ the corners. The panels stay crisp over it. `src/paint.js`. The switch on the ti
 now turns between three finishes: painted (the usual), plain, and fine (the
 model-on-a-table blur). How it runs on the owner's laptop has not been measured.
 
+## The fourth pass: real light, and the models rebuilt (23 December 2026)
+
+Four looks were studied (engraving, ink and flat colour, oils with real light, a model on
+a table). Taken forward: **oils with real light, on rebuilt models.**
+
+- **The hours turn.** Dawn, noon, gold, violet dusk and a moonlit night go round in four
+  minutes, on a clock of their own, far slower than the calendar. She sails at sunrise.
+  `daylight.js`. The weather lays its hand over the hour.
+- **The sun lies on the water** in a broken road of light. The sea's surface is new.
+- **Lamps**: windows, wharf, stern lantern and lighthouse come up at dusk and throw pools
+  of light; the tryworks light the whole ship when they are going. `lamps.js`.
+- **The ship** is lofted from sections (`hull.js`), with a full rig (`rig.js`): masts in
+  three parts, four yards to a mast, ratlines, braces that follow the yards. Sails fill,
+  shake close to the wind, and come aback when she is hove to.
+- **Men at sea** (`seacrew.js`): at the wheel and mastheads, hauling when she goes about,
+  aloft along the yards when sail is handled.
+- **Whales** are lofted kind by kind (`whalebody.js`); they show their flukes going down,
+  and now and then one leaps. **Boats** have lofted hulls, oarsmen who swing, a line to
+  the whale. **Ice**, the **town** (with a meeting house and another whaler at anchor),
+  gulls, foam and smoke are all new.
+
+To see an hour by itself, add `?hour=dawn` (or `morning`, `noon`, `golden`, `dusk`,
+`night`) to the address. `?look=engraved` and `?look=inked` still show those two studies.
+Cost, measured in drawing operations a frame: at sea 248 against 175 before; in harbour
+396 against 234. How that runs on the owner's laptop is not known.
+
+Not touched: the opened-up decks are the old models; the land is the old land.
+
 ## The milestones
 
 Each ends live and playable, with one test to perform in a browser. None is started

@@ -32,7 +32,9 @@ import { juice } from './juice.js';
 import { makeSmoke } from './smoke.js';
 import { makeCreatures } from './creatures.js';
 import { makeLighthouse } from './lighthouse.js';
-import { CHIMNEYS } from './port.js';
+import { CHIMNEYS, LAMPS } from './port.js';
+import { makeLamps } from './lamps.js';
+import { makeSeaCrew } from './seacrew.js';
 import { STOVEPIPE } from './shipdress.js';
 import { hud } from './hud.js';
 
@@ -65,6 +67,7 @@ const crisis = makeCrisis({ voyage, company, career, helm });
 const shipView = makeShipView({ view, voyage, company, crews, ship, helm, crisis });
 const quarter = makeQuarterdeck({ sailing: voyage.sail, onHold: () => voyage.hold(), onRun: () => voyage.runOn() });
 const weather = makeWeather(view, voyage);
+const lamps = makeLamps(scene, helm, LAMPS), hands = makeSeaCrew(scene, helm, company);
 const mate = makeMate({ voyage, career, crisis, helm });
 mate.watch(whales);
 const pointer = makePointer({ view, helm, whales });
@@ -144,7 +147,10 @@ function frame(real) {
   swell += ((voyage.season.gale ? 2.4 : 0.6 + 0.6 * blow) - swell) * Math.min(1, real * 0.3);
   waves += real;                                    // the sea keeps running, even while the world stands still
   water.update(waves, swell, wind.from, blow);
-  weather.update(real, waves, wind.from, blow, focus);
+  weather.update(real, waves, wind.from, blow, focus, dt);
+  view.air(weather.day, shipView.busy); water.light(weather.day, focus);
+  lamps.update(waves, weather.day.lamp, v.phase === 'trying' && !voyage.season.gale);
+  hands.update(dt, waves, !shipView.busy, !!voyage.sail.canvas.job && voyage.atSea(), voyage.sail.canvas.at);
   wake.update(dt, helm.pos, helm.heading, helm.speed);
   gulls.update(dt, t, helm.pos);
   helm.object.localToWorld(pipe.set(...STOVEPIPE));                   // the galley fire is always in

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { bake } from './bake.js';
 import { seeded } from './world.js';
+import { RIM, lying, softMat } from './soft.js';
 
 const mat = (color) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.8 });
 
@@ -16,7 +17,7 @@ export function makeCreatures(scene, ice) {
     if (rand() < 0.45) continue;
     for (let i = 0, n = 1 + Math.floor(rand() * 3); i < n; i++) {
       const a = rand() * 6.3, d = rand() * f.r * 0.45, x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d, turn = rand() * 6.3, m = SEAL[i % 2];
-      const y = 0.05 + 0.2 * f.r;
+      const y = 0.47 + 0.05 * f.r;
       blob(0.42, m, x, y + 0.25, z, 1.9, 0.75, 0.85, turn);
       blob(0.2, m, x + Math.cos(turn) * 0.75, y + 0.45, z - Math.sin(turn) * 0.75, 1, 1, 1);
     }
@@ -24,7 +25,7 @@ export function makeCreatures(scene, ice) {
   // One white bear, on the broadest floe, looking out to sea.
   const berg = ice.floes.filter((x) => !x.berg).sort((a, b) => b.r - a.r)[0];
   if (berg) {
-    const [x, y, z] = [berg.x, 0.05 + 0.2 * berg.r, berg.z];
+    const [x, y, z] = [berg.x, 0.47 + 0.05 * berg.r, berg.z];
     blob(0.7, BEAR, x, y + 0.75, z, 1.7, 1, 0.9); blob(0.36, BEAR, x + 1.25, y + 1.05, z, 1.2, 0.9, 0.85); blob(0.09, NOSE, x + 1.68, y + 1.05, z, 1, 1, 1);
     for (const [dx, dz] of [[0.7, 0.35], [0.7, -0.35], [-0.7, 0.35], [-0.7, -0.35]]) blob(0.22, BEAR, x + dx, y + 0.25, z + dz, 1, 1.5, 1);
   }
@@ -40,8 +41,8 @@ export function makeCreatures(scene, ice) {
   let visit = 0, rest = 12;
 
   // The white water about a whale at the surface.
-  const RINGS = 16, rings = new THREE.InstancedMesh(new THREE.RingGeometry(0.72, 1, 12).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xe8f8f6, transparent: true, opacity: 0.4, depthWrite: false }), RINGS);
+  const RINGS = 16, rings = new THREE.InstancedMesh(lying,
+    softMat(RIM, { color: 0xeefaf8, opacity: 0.45 }), RINGS);
   rings.frustumCulled = false; rings.renderOrder = 0;
   scene.add(rings);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3();
@@ -60,8 +61,8 @@ export function makeCreatures(scene, ice) {
       }
       whales.list.forEach((w, i) => {
         if (i >= RINGS) return;
-        const up = w.surfaced && w.state !== 'dead' ? 1 : 0, k = up * (2.6 + 0.35 * Math.sin(t * 2 + i)) * w.size;
-        m4.compose(p.set(w.group.position.x, 0.46, w.group.position.z), q.setFromAxisAngle(sc.set(0, 1, 0), -w.heading), sc.set(k * 2.1 + 0.0001, 1, k + 0.0001));
+        const up = w.surfaced && w.state !== 'dead' ? 1 : 0, k = up * (1.3 + 0.12 * Math.sin(t * 2 + i)) * w.size;
+        m4.compose(p.set(w.group.position.x, 0.46, w.group.position.z), q.setFromAxisAngle(sc.set(0, 1, 0), -w.heading), sc.set(k * 2.5 + 0.0001, 1, k + 0.0001));
         rings.setMatrixAt(i, m4);
       });
       rings.instanceMatrix.needsUpdate = true;

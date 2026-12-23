@@ -33,6 +33,9 @@ const ARMS = {
   stir: [[0.95, 0.2], [0.75, 0.2]],         // over the try-pots, the galley fire, the blubber
   spade: [[2.35, 0.12], [2.15, 0.12]],      // the cutting spade raised to strike
   hammer: [[0.9, 0.1], [2.75, 0.12]],       // the carpenter's or the cooper's hammer lifted
+  haul: [[1.9, 0.02], [1.55, 0.02]],         // tailing on to a rope
+  climb: [[2.7, 0.15], [2.1, 0.15]],        // going up the shrouds
+  reef: [[1.2, 0.35], [1.1, 0.35]],         // bent over the yard, gathering canvas
   sit: [[0.65, 0.1], [0.65, 0.1]],          // hands on his knees, on his sea chest
 };
 const SHOULDER_Y = 0.74, SHOULDER_Z = 0.17, HIP = 0.36, SIT_DROP = 0.2;
@@ -47,11 +50,11 @@ const HATS = {
 };
 const WATCH = { larboard: new THREE.Color(0x4a78c0), starboard: new THREE.Color(0xc0553a), none: new THREE.Color(0x8a8070), chosen: new THREE.Color(0xf0c96a) };
 
-export function makeCrewFigures(scene, N) {
+export function makeCrewFigures(scene, N, shadows = true) {
   const mesh = (geo, basic) => {
     const m = new THREE.InstancedMesh(geo, basic ? new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false })
       : new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.85 }), N);
-    m.castShadow = !basic; m.frustumCulled = false; scene.add(m);
+    m.castShadow = shadows && !basic; m.frustumCulled = false; scene.add(m);
     for (let i = 0; i < N; i++) m.setColorAt(i, WATCH.none);
     return m;
   };
@@ -113,5 +116,5 @@ export function makeCrewFigures(scene, N) {
     return [parts.torso, parts.head, parts.legs];
   }
 
-  return { dress, place, done, pickables };
+  return { dress, place, done, pickables, rings: parts.ring };
 }

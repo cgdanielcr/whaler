@@ -6,7 +6,7 @@ import { makePaint } from './paint.js';
 import { makeStudy, isStudy } from './studies.js';
 
 const LOOK = new THREE.Vector3(-1, 1.3, 1).normalize();   // east shows upper right
-const SUN = new THREE.Vector3(-25, 110, -60);             // light from the upper left; the weather may move it
+const SUN = new THREE.Vector3(-25, 110, -60);             // where the sun stands; the hour moves it
 // How the picture is finished: 'painted' (as an oil painting, the usual way), 'plain' (as drawn,
 // the cheapest), or 'fine' (sharp, with the model-on-a-table blur, the costliest). Chosen on the title page.
 let picture = 'painted';
@@ -80,5 +80,5 @@ export function makeView() {
     return ray.ray.intersectPlane(plane, hit);
   }
 
-  return { renderer, scene, camera, sun, sky, sunFrom: SUN, canvas: renderer.domElement, resize, follow, zoom, height, pick, render: () => (post ? post.render(scene, camera) : renderer.render(scene, camera)) };
+  return { renderer, scene, camera, sun, sky, sunFrom: SUN, canvas: renderer.domElement, resize, follow, zoom, height, pick, air: (day, close) => post && post.air && post.air(day, close), render: () => (post ? post.render(scene, camera) : renderer.render(scene, camera)) };
 }
